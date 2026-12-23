@@ -49,11 +49,13 @@
     "zod": "3.25.61"
   },
   "devDependencies": {
-    "@laioutr-app/shopify": "^0.22.1",
-    "@laioutr-core/core-types": "^0.62.0",
-    "@laioutr-core/devtools": "^0.62.0",
-    "@laioutr-core/frontend-core": "^0.62.0",
-    "@laioutr-core/orchestr": "^0.62.0",
+    "@laioutr-app/shopify": "^0.55.16",
+    "@laioutr-core/canonical-types": "^0.50.1",
+    "@laioutr-core/core-types": "^0.100.1",
+    "@laioutr-core/devtools": "^0.100.1",
+    "@laioutr-core/frontend-core": "^0.100.1",
+    "@laioutr-core/kit": "^0.100.1",
+    "@laioutr-core/orchestr": "^0.100.1",
     "@laioutr/cli": "^0.6.1",
     "@laioutr/eslint-config": "^1.8.8",
     "@laioutr/prettier-config": "^1.1.0",
