@@ -17,6 +17,9 @@ several markets and domains behind one deployment; this module resolves the corr
 sitemap and robots.txt for whichever host the request actually came in on, so there is nothing to
 build or configure per market.
 
+This version runs with Laioutr Core 0.x on Nuxt 3. It does not accept Core 1.x: on Nuxt 4 its structured data
+module renders an empty graph.
+
 ## What it serves
 
 Three routes:

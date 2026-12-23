@@ -9,7 +9,7 @@ importers:
   .:
     dependencies:
       '@laioutr-core/canonical-types':
-        specifier: '>=0.33.0'
+        specifier: '>=0.33.0 <1.0.0'
         version: 0.33.1
       '@mdream/js':
         specifier: ^1.7.2
