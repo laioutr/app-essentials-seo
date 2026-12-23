@@ -74,10 +74,10 @@
     "vue-tsc": "2.2.10"
   },
   "peerDependencies": {
-    "@laioutr-core/canonical-types": ">=0.33.0",
-    "@laioutr-core/core-types": ">=0.52.0",
-    "@laioutr-core/frontend-core": ">=0.62.0",
-    "@laioutr-core/orchestr": ">=0.52.0"
+    "@laioutr-core/canonical-types": ">=0.33.0 <1.0.0",
+    "@laioutr-core/core-types": ">=0.52.0 <1.0.0",
+    "@laioutr-core/frontend-core": ">=0.62.0 <1.0.0",
+    "@laioutr-core/orchestr": ">=0.52.0 <1.0.0"
   },
   "packageManager": "pnpm@10.15.0",
   "engines": {
