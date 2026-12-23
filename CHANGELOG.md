@@ -1,6 +1,10 @@
 # Changelog
 
 
+## v1.7.3
+
+[compare changes](https://github.com/laioutr/app-essentials-seo/compare/v1.7.2...v1.7.3)
+
 ## v1.7.2
 
 [compare changes](https://github.com/laioutr/app-essentials-seo/compare/v1.7.0...v1.7.2)
