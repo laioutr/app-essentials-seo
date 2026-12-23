@@ -11,7 +11,6 @@ const laioutrrc = hasLocalRc ? JSON.parse(readFileSync(localRc, 'utf8')) : fixtu
 export default defineNuxtConfig({
   modules: [
     srcModule,
-    '@pinia/nuxt', // Added to show in devtools
     '@laioutr-core/frontend-core',
     '@laioutr-core/devtools',
   ],
