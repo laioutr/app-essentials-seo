@@ -1,6 +1,30 @@
 # Changelog
 
 
+## v1.7.2
+
+[compare changes](https://github.com/laioutr/app-essentials-seo/compare/v1.7.0...v1.7.2)
+
+### 🩹 Fixes
+
+- Accept Laioutr Core 0.x only, since Core 1.x leaves the structured data empty ([d3ef805](https://github.com/laioutr/app-essentials-seo/commit/d3ef805))
+
+### ❤️ Contributors
+
+- Sebastian Langer <sebastian.langer@laioutr.com>
+
+## v1.7.1
+
+[compare changes](https://github.com/laioutr/app-essentials-seo/compare/v1.7.0...v1.7.1)
+
+### 🩹 Fixes
+
+- Accept Laioutr Core 0.x only, since Core 1.x leaves the structured data empty ([d3ef805](https://github.com/laioutr/app-essentials-seo/commit/d3ef805))
+
+### ❤️ Contributors
+
+- Sebastian Langer <sebastian.langer@laioutr.com>
+
 ## v1.7.0
 
 [compare changes](https://github.com/laioutr/app-essentials-seo/compare/v1.6.1...v1.7.0)
