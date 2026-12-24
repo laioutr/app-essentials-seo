@@ -1,6 +1,22 @@
 # Changelog
 
 
+## v1.7.4
+
+[compare changes](https://github.com/laioutr/app-essentials-seo/compare/2fc02e5...v1.7.4)
+
+### 🩹 Fixes
+
+- **deps:** Declare @laioutr-core/kit as a peer dependency ([#11](https://github.com/laioutr/app-essentials-seo/pull/11))
+
+### 🏡 Chore
+
+- **playground:** Drop @pinia/nuxt from the playground modules ([#9](https://github.com/laioutr/app-essentials-seo/pull/9))
+
+### ❤️ Contributors
+
+- Sebastian Langer <sebastian.langer@laioutr.com>
+
 ## v1.7.3
 
 [compare changes](https://github.com/laioutr/app-essentials-seo/compare/v1.7.2...v1.7.3)
