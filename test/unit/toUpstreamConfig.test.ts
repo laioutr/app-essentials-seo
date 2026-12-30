@@ -51,6 +51,8 @@ const laioutrrc = {
 
 // `dev` defaults to false so the shape under test is the one a deployment gets; the two cases that
 // care about the difference pass it explicitly.
+const nonBlankOf = (value: string | undefined) => (value !== undefined && value.trim() !== '' ? value : undefined);
+
 const build = (overrides = {}, env: NodeJS.ProcessEnv = {}, dev = false) =>
   toUpstreamConfig({ laioutrrc: laioutrrc as never, options: resolveOptions(overrides), env, dev });
 
@@ -116,6 +118,86 @@ describe('toUpstreamConfig — site', () => {
     expect(build({}, { NUXT_SITE_ENV: 'uat', VERCEL_ENV: 'production' }).site.env).toBe('uat');
     expect(build({}, { VERCEL_ENV: 'preview' }).site.env).toBe('preview');
     expect(build({}, {}).site.env).toBe('production');
+  });
+
+  it("without frontend-core's answer, takes production only from the Laioutr environment main, and never over VERCEL_ENV", () => {
+    const inEnvironment = (environmentName: string, env: NodeJS.ProcessEnv = {}) =>
+      toUpstreamConfig({
+        laioutrrc: { ...laioutrrc, laioutr: { environmentName } } as never,
+        options: resolveOptions({}),
+        env,
+        dev: false,
+      }).site;
+    expect(inEnvironment('main').env).toBe('production');
+    expect(inEnvironment('main', { VERCEL_ENV: 'preview' }).env).toBe('preview');
+    expect(inEnvironment('stage', { VERCEL_ENV: 'production' }).env).toBe('stage');
+    expect(inEnvironment('stage').env).toBe('stage');
+    expect(inEnvironment('production').env).toBe('staging');
+    expect(inEnvironment('  ', { VERCEL_ENV: 'preview' }).env).toBe('preview');
+  });
+
+  it("takes frontend-core's production answer over the environment's name", () => {
+    const answered = (environmentName: string | undefined, isProductionEnvironment: boolean, env: NodeJS.ProcessEnv = {}) =>
+      toUpstreamConfig({
+        laioutrrc: { ...laioutrrc, ...(environmentName === undefined ? {} : { laioutr: { environmentName } }) } as never,
+        options: resolveOptions({}),
+        env,
+        dev: false,
+        isProductionEnvironment,
+      }).site.env;
+    // A sales channel's own production, not named main.
+    expect(answered('shop-ch', true)).toBe('production');
+    // A preview deployment of a production stays a preview.
+    expect(answered('shop-ch', true, { VERCEL_ENV: 'preview' })).toBe('preview');
+    expect(answered('shop-ch', true, { VERCEL_ENV: 'production' })).toBe('production');
+    expect(answered('main', false)).toBe('staging');
+    expect(answered('stage', false, { VERCEL_ENV: 'production' })).toBe('stage');
+    expect(answered('production', false)).toBe('staging');
+    // No name: frontend-core counts it as main, so production.
+    expect(answered(undefined, true)).toBe('production');
+    expect(answered(undefined, false)).toBe('staging');
+    expect(
+      toUpstreamConfig({
+        laioutrrc: laioutrrc as never,
+        options: resolveOptions({}),
+        env: { NUXT_SITE_ENV: 'uat' },
+        dev: false,
+        isProductionEnvironment: true,
+      }).site.env
+    ).toBe('uat');
+  });
+
+  it('never makes production of a deployment that was not production before', () => {
+    const before = (env: NodeJS.ProcessEnv) =>
+      nonBlankOf(env.NUXT_SITE_ENV) ?? nonBlankOf(env.NUXT_PUBLIC_SITE_ENV) ?? nonBlankOf(env.VERCEL_ENV) ?? 'production';
+    for (const environmentName of [undefined, '', 'main', 'stage', 'production', 'shop-ch']) {
+      for (const isProductionEnvironment of [undefined, true, false]) {
+        for (const VERCEL_ENV of [undefined, '', 'production', 'preview', 'development']) {
+          for (const NUXT_SITE_ENV of [undefined, '', 'uat', 'production']) {
+            const env = { VERCEL_ENV, NUXT_SITE_ENV } as NodeJS.ProcessEnv;
+            const after = toUpstreamConfig({
+              laioutrrc: { ...laioutrrc, ...(environmentName === undefined ? {} : { laioutr: { environmentName } }) } as never,
+              options: resolveOptions({}),
+              env,
+              dev: false,
+              isProductionEnvironment,
+            }).site.env;
+            if (before(env) !== 'production')
+              expect(after, JSON.stringify({ environmentName, isProductionEnvironment, env })).not.toBe('production');
+          }
+        }
+      }
+    }
+  });
+
+  it('lets an explicit environment and NUXT_SITE_ENV outrank the Laioutr environment', () => {
+    const rc = { ...laioutrrc, laioutr: { environmentName: 'stage' } } as never;
+    expect(toUpstreamConfig({ laioutrrc: rc, options: resolveOptions({ environment: 'production' }), env: {}, dev: false }).site.env).toBe(
+      'production'
+    );
+    expect(toUpstreamConfig({ laioutrrc: rc, options: resolveOptions({}), env: { NUXT_SITE_ENV: 'uat' }, dev: false }).site.env).toBe(
+      'uat'
+    );
   });
 
   it('treats a blank NUXT_SITE_ENV as unset and falls through to VERCEL_ENV', () => {

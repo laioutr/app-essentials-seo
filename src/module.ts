@@ -29,7 +29,15 @@ export default defineNuxtModule<ModuleOptions>({
 
     const options = resolveOptions(rawOptions);
     const laioutrrc = (nuxt.options as any).laioutr?.laioutrrc ?? {};
-    const derived = toUpstreamConfig({ laioutrrc, options, env: process.env, dev: nuxt.options.dev });
+    // frontend-core sets this before it installs the apps; undefined where this module runs first.
+    const isProductionEnvironment = (nuxt.options.runtimeConfig.public as any).laioutr?.isProductionEnvironment;
+    const derived = toUpstreamConfig({
+      laioutrrc,
+      options,
+      env: process.env,
+      dev: nuxt.options.dev,
+      isProductionEnvironment: typeof isProductionEnvironment === 'boolean' ? isProductionEnvironment : undefined,
+    });
 
     nuxt.options.runtimeConfig[MODULE_NAME] = defu(nuxt.options.runtimeConfig[MODULE_NAME], {
       ...options,

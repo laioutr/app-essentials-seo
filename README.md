@@ -151,7 +151,7 @@ app config key, since Cockpit only permits app configuration under the package n
 | `siteName` | `string` | _unset_ | Site name used for every market. When unset, each market falls back to its own name. `markets.<id>.siteName` overrides it for one market. |
 | `markets` | `Record<marketId, …>` | `{}` | Per-market settings — see below. |
 | `indexable` | `'auto' \| 'always' \| 'never'` | `'auto'` | `'auto'` leaves indexability unset, so it falls back to `environment === 'production'`. `'always'`/`'never'` force it regardless of environment. |
-| `environment` | `'production' \| 'staging' \| 'preview' \| 'development'` | _unset_ | Falls back, in order, to the `NUXT_SITE_ENV`, `NUXT_PUBLIC_SITE_ENV`, then `VERCEL_ENV` environment variables, and finally `'production'` if none are set. |
+| `environment` | `'production' \| 'staging' \| 'preview' \| 'development'` | _unset_ | Falls back, in order, to the `NUXT_SITE_ENV` and `NUXT_PUBLIC_SITE_ENV` environment variables, then the Laioutr environment the storefront was built for, then `VERCEL_ENV`, and finally `'production'` if none is set. The Laioutr environment only takes production away: one frontend-core does not count as a production environment (today any but `main`, such as `stage`) keeps its name and is not indexed, while a production one still defers to `VERCEL_ENV`, so a preview deployment stays a preview. |
 
 ### `markets`
 
