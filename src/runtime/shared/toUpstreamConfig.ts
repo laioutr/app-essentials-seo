@@ -25,10 +25,13 @@ export const LAIOUTR_GROUP = '_laioutrEssentialsSeo';
  * Not `RcProject` itself: `RcProject.laioutr` is a required field carrying a required
  * `projectSecretKey`, but `module.ts` legitimately passes `{}` here for an unconfigured project.
  * Typing that as `RcProject` would assert a guarantee build time does not make. Picking the four
- * keys this module actually reads keeps drift in those shapes build-breaking without over-promising
+ * keys this module actually reads, and the environment's name, keeps drift in those shapes build-breaking without over-promising
  * the rest of the project shape.
  */
-export type LaioutrRcLike = Partial<Pick<RcProject, 'config' | 'languages' | 'markets' | 'pages'>>;
+export type LaioutrRcLike = Partial<Pick<RcProject, 'config' | 'languages' | 'markets' | 'pages'>> & {
+  /** Only the environment's name: the rest of `RcProject.laioutr` (its secret key) is not this module's. */
+  laioutr?: { environmentName?: string };
+};
 
 export interface SitemapSourceDescriptor {
   name: string;
@@ -68,8 +71,44 @@ const toDevHost = (host: string): string => {
  *  before a real value is reached. */
 const nonBlank = (value: string | undefined): string | undefined => (value !== undefined && value.trim() !== '' ? value : undefined);
 
-const resolveEnv = (options: ResolvedOptions, env: NodeJS.ProcessEnv): string =>
-  options.environment ?? nonBlank(env.NUXT_SITE_ENV) ?? nonBlank(env.NUXT_PUBLIC_SITE_ENV) ?? nonBlank(env.VERCEL_ENV) ?? 'production';
+/**
+ * The site env the Laioutr environment stands for. frontend-core answers whether this environment is
+ * a production (`runtimeConfig.public.laioutr.isProductionEnvironment`, set before it installs the
+ * apps) and indexes only then, so the module takes that answer rather than a rule of its own: when
+ * production stops being only `main` (a sales channel's own production), it follows. A non-production
+ * environment keeps its name, except one named `production`, which would read as production here.
+ *
+ * Without that answer (a module installed before frontend-core, an older frontend-core) it falls back
+ * to frontend-core's rule as of today, production only on `main`; an rc without a name then falls
+ * through to the variables below, as before.
+ */
+const fromLaioutrEnvironment = (laioutrrc: LaioutrRcLike, isProductionEnvironment: boolean | undefined): string | undefined => {
+  const environmentName = nonBlank(laioutrrc.laioutr?.environmentName)?.trim();
+  const nonProduction =
+    environmentName === undefined || environmentName === 'production' || environmentName === 'main' ? 'staging' : environmentName;
+  if (typeof isProductionEnvironment === 'boolean') return isProductionEnvironment ? 'production' : nonProduction;
+  if (environmentName === undefined) return undefined;
+  return environmentName === 'main' ? 'production' : nonProduction;
+};
+
+/**
+ * The Laioutr answer only ever takes production away. A non-production environment is never
+ * indexed, whatever a hosting variable says; a production one still defers to `VERCEL_ENV`, so a
+ * preview deployment of production stays a preview, as before. Nothing that was not production
+ * before becomes production here.
+ */
+const resolveEnv = (
+  options: ResolvedOptions,
+  env: NodeJS.ProcessEnv,
+  laioutrrc: LaioutrRcLike,
+  isProductionEnvironment: boolean | undefined
+): string => {
+  const explicit = options.environment ?? nonBlank(env.NUXT_SITE_ENV) ?? nonBlank(env.NUXT_PUBLIC_SITE_ENV);
+  if (explicit !== undefined) return explicit;
+  const laioutr = fromLaioutrEnvironment(laioutrrc, isProductionEnvironment);
+  if (laioutr !== undefined && laioutr !== 'production') return laioutr;
+  return nonBlank(env.VERCEL_ENV) ?? 'production';
+};
 
 export const toUpstreamConfig = (input: {
   laioutrrc: LaioutrRcLike;
@@ -81,8 +120,10 @@ export const toUpstreamConfig = (input: {
    * to 'production' there, so keying developer conveniences off it turns them off where they matter.
    */
   dev: boolean;
+  /** frontend-core's `runtimeConfig.public.laioutr.isProductionEnvironment`; undefined where it has not answered. */
+  isProductionEnvironment?: boolean;
 }) => {
-  const { laioutrrc, options, env, dev } = input;
+  const { laioutrrc, options, env, dev, isProductionEnvironment } = input;
   const languages = Object.values(laioutrrc.languages ?? {});
   const markets = Object.values(laioutrrc.markets ?? {});
   const pages = Object.values(laioutrrc.pages ?? {});
@@ -166,7 +207,7 @@ export const toUpstreamConfig = (input: {
   // modules, and the lockfile resolves it to more than one version.
   const siteNameByHost = Object.fromEntries(multiTenancy.flatMap((entry) => entry.hosts.map((host) => [host, entry.config.name] as const)));
 
-  const resolvedEnv = resolveEnv(options, env);
+  const resolvedEnv = resolveEnv(options, env, laioutrrc, isProductionEnvironment);
 
   const site: DerivedSiteConfig = {
     env: resolvedEnv,
